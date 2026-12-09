@@ -1,0 +1,423 @@
+{
+  "name": "Weekly Substack Bestsellers & Rising Newsletter Sponsor Leads to Google Sheets & Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly Substack Newsletter Sponsor Lead Finder\n\nPulls **Bestsellers (`paid`)** and **Rising (`trending`)** newsletters across **35 official Substack categories** (or expands seed newsletters via `directUrls` + `includeRecommendations: true`) with subscriber scale tiers, USD annual pricing, publishing cadence, avg likes, sponsor cues, and optional `/about` + independent website contact email enrichment.\n\n**Powered by:** [Substack Newsletters & Creator Leads](https://apify.com/slvan/substack-newsletters-creator-leads) (`slvan/substack-newsletters-creator-leads`)\n**Cost:** Pay-Per-Event (`$1.80 / 1,000` publications, `$0.00005` start fee). Opt-in `enrichCreatorContacts: true` is enabled below to uncover public `/about` & website sponsorship emails (`$1.50 / 1,000` unique domains — billed **only** when new contacts are found). Set it to `false` to pull leaderboard & cadence stats only.\n\n### More Proxy-Free Data Actors\nBrowse all 7 tools: https://apify.com/slvan",
+        "height": 360,
+        "width": 460,
+        "color": 3
+      },
+      "id": "a7000001-0001-4000-8000-000000000001",
+      "name": "Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -130
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2-Minute Setup Guide\n\n1. **Apify API Token:** Open **Scrape Substack Leads (Apify)** → select/create an **HTTP Bearer Auth** credential using your token from [Apify Integrations](https://console.apify.com/account/integrations) (no community nodes required!).\n2. **Customize Categories / Mode:** Pick from 35 categories (`technology`, `business`, `finance`, `crypto`, `science`, `climate`, etc.), adjust `minSubscribers`, or switch `outputMode` to `\"posts\"` (`$1.20 / 1K`) for recent articles.\n3. **Connect Outputs:** Select your Google Sheet (tab `SubstackLeads`) and Slack channel.\n4. **Test & Activate:** Click **Execute workflow**, then toggle **Active** for weekly Tuesday 09:00 UTC runs.",
+        "height": 250,
+        "width": 560,
+        "color": 5
+      },
+      "id": "a7000001-0001-4000-8000-000000000002",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        -130
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 2"
+            }
+          ]
+        }
+      },
+      "id": "a7000001-0001-4000-8000-000000000003",
+      "name": "Tuesdays 09:00 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -120,
+        280
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a7000001-0001-4000-8000-000000000004",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/slvan~substack-newsletters-creator-leads/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "memory",
+              "value": "512"
+            },
+            {
+              "name": "timeout",
+              "value": "240"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"categories\": [\"technology\", \"business\", \"finance\"],\n  \"rankings\": [\"paid\", \"trending\"],\n  \"minSubscribers\": 10000,\n  \"activeWithinDays\": 45,\n  \"language\": \"en\",\n  \"outputMode\": \"publications\",\n  \"sortBy\": \"subscribers_desc\",\n  \"includeRecentPosts\": true,\n  \"postsPerPublication\": 5,\n  \"enrichCreatorContacts\": true,\n  \"onlyWithEmail\": false,\n  \"maxItems\": 30,\n  \"onlyNew\": true,\n  \"monitorId\": \"n8n-substack-leads\"\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 250000
+        }
+      },
+      "id": "a7000001-0001-4000-8000-000000000005",
+      "name": "Scrape Substack Leads (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        160,
+        360
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_APIFY_BEARER_CREDENTIAL_ID",
+          "name": "Apify API Token (Bearer Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-dedup-key",
+              "leftValue": "={{ $json.dedupKey }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a7000001-0001-4000-8000-000000000006",
+      "name": "Has New Newsletters?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        420,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f-dedup",
+              "name": "dedupKey",
+              "value": "={{ $json.dedupKey }}",
+              "type": "string"
+            },
+            {
+              "id": "f-name",
+              "name": "Publication",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f-author",
+              "name": "Author",
+              "value": "={{ $json.authorName || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-cats",
+              "name": "Categories",
+              "value": "={{ Array.isArray($json.categories) ? $json.categories.join(', ') : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-subs",
+              "name": "TotalSubsTier",
+              "value": "={{ $json.totalSubscribersTier ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-paid",
+              "name": "PaidSubsTier",
+              "value": "={{ $json.paidSubscribersTier ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-yr",
+              "name": "AnnualPriceUSD",
+              "value": "={{ $json.annualPriceUsd ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-arr",
+              "name": "EstARRFloorUSD",
+              "value": "={{ $json.estimatedAnnualRevenueFloorUsd ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-ppm",
+              "name": "PostsPerMonth",
+              "value": "={{ $json.postsPerMonth ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-likes",
+              "name": "AvgLikes",
+              "value": "={{ $json.avgLikes ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-email",
+              "name": "ContactEmail",
+              "value": "={{ $json.primaryEmail || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-sponsor",
+              "name": "SponsorCues",
+              "value": "={{ Array.isArray($json.sponsorSignals) ? $json.sponsorSignals.join(', ') : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-web",
+              "name": "Website",
+              "value": "={{ $json.websiteUrl || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-x",
+              "name": "TwitterX",
+              "value": "={{ $json.twitterUrl || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-li",
+              "name": "LinkedIn",
+              "value": "={{ $json.linkedinUrl || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-url",
+              "name": "SubstackURL",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a7000001-0001-4000-8000-000000000007",
+      "name": "Format Sheet Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "SubstackLeads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "dedupKey"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a7000001-0001-4000-8000-000000000008",
+      "name": "Upsert to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = $input.all().map((item) => item.json);\nif (!rows.length) return [];\n\nconst withEmail = rows.filter((r) => Boolean(r.ContactEmail)).length;\nconst top = rows.slice(0, 10);\nconst lines = top.map((r, i) => {\n  const subs = r.TotalSubsTier !== '' ? `${Number(r.TotalSubsTier).toLocaleString('en-US')}+ subs` : 'ranked';\n  const contact = r.ContactEmail || r.TwitterX || r.Website || 'see About page';\n  const sponsor = r.SponsorCues ? ` [${r.SponsorCues.split(', ').slice(0, 2).join(', ')}]` : '';\n  return `${i + 1}. *<${r.SubstackURL}|${String(r.Publication || '').slice(0, 50)}>* (${subs} · ${r.AvgLikes || 0} avg likes) — ${contact}${sponsor}`;\n});\n\nconst extra = rows.length > top.length ? `\\n_...and ${rows.length - top.length} more added to Google Sheets._` : '';\nconst slackText = `*Weekly Substack Sponsor Leads: ${rows.length} new newsletters* (${withEmail} with direct email)\\n\\n${lines.join('\\n')}${extra}`;\n\nreturn [{ json: { count: rows.length, withEmail, slackText } }];"
+      },
+      "id": "a7000001-0001-4000-8000-000000000009",
+      "name": "Build Slack Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackText }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "a7000001-0001-4000-8000-000000000010",
+      "name": "Send Slack Summary",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        460
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Tuesdays 09:00 UTC": {
+      "main": [
+        [
+          {
+            "node": "Scrape Substack Leads (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Scrape Substack Leads (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape Substack Leads (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Has New Newsletters?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has New Newsletters?": {
+      "main": [
+        [
+          {
+            "node": "Format Sheet Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Sheet Row": {
+      "main": [
+        [
+          {
+            "node": "Upsert to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Slack Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Slack Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a7000001-0001-4000-8000-000000000099",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

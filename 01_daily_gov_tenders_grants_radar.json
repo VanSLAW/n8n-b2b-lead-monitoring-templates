@@ -1,0 +1,411 @@
+{
+  "name": "Daily Global Government Tenders & Grants Radar (EU, UK, US, FR, CA) to Google Sheets & Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily Global Government Tenders & Grants Radar\n\nAutomatically tracks newly published public procurement tenders and federal grants across **6 official government portals** — zero proxies, deduplicated, USD-normalized budgets, deadline countdowns, and verified buyer emails:\n- **EU TED** (27 EU countries + EEA)\n- **UK Contracts Finder** & **UK Find a Tender**\n- **France BOAMP**\n- **US Grants.gov**\n- **CanadaBuys**\n\n**Powered by:** [Global Public Tenders & Grants Finder](https://apify.com/slvan/global-public-tenders-grants) (`slvan/global-public-tenders-grants`)\n**Cost:** Uses Apify Pay-Per-Event pricing (`$2.20 / 1,000` new records on Free tier; `$0.00005` start fee). Because `onlyNew: true` is enabled, you only pay for **newly announced** opportunities.\n\n### More Proxy-Free Data Actors\nBrowse all 7 tools: https://apify.com/slvan",
+        "height": 340,
+        "width": 460,
+        "color": 4
+      },
+      "id": "a5000001-0001-4000-8000-000000000001",
+      "name": "Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2-Minute Setup Guide\n\n1. **Apify API Token:** Open **Fetch New Tenders & Grants (Apify)** → select/create an **HTTP Bearer Auth** credential using your token from [Apify Integrations](https://console.apify.com/account/integrations) (no community nodes required!).\n2. **Customize Filters:** Edit the JSON body (`queries`, `countries`, `minBudgetUsd`, `maxItems`, `monitorId`).\n3. **Connect Outputs:** Select your Google Sheet (create a tab named `Tenders` or let auto-map create columns on first run) and pick your Slack channel.\n4. **Test & Activate:** Click **Execute workflow**, then toggle **Active** for weekday alerts at 08:30 UTC.",
+        "height": 240,
+        "width": 560,
+        "color": 5
+      },
+      "id": "a5000001-0001-4000-8000-000000000002",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        280,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "a5000001-0001-4000-8000-000000000003",
+      "name": "Weekdays 08:30 UTC",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -120,
+        280
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a5000001-0001-4000-8000-000000000004",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/slvan~global-public-tenders-grants/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "memory",
+              "value": "512"
+            },
+            {
+              "name": "timeout",
+              "value": "240"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"queries\": [\"software\", \"cloud\", \"AI\"],\n  \"countries\": [],\n  \"openOnly\": true,\n  \"minDaysUntilDeadline\": 5,\n  \"minBudgetUsd\": 0,\n  \"onlyWithEmail\": false,\n  \"outputMode\": \"opportunities\",\n  \"sortBy\": \"relevance\",\n  \"maxItems\": 30,\n  \"onlyNew\": true,\n  \"monitorId\": \"n8n-tenders-radar\",\n  \"includeDescription\": false\n}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 250000
+        }
+      },
+      "id": "a5000001-0001-4000-8000-000000000005",
+      "name": "Fetch New Tenders & Grants (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        160,
+        360
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_WITH_APIFY_BEARER_CREDENTIAL_ID",
+          "name": "Apify API Token (Bearer Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-dedup-key",
+              "leftValue": "={{ $json.dedupKey }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a5000001-0001-4000-8000-000000000006",
+      "name": "Has New Records?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        420,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f-dedup",
+              "name": "dedupKey",
+              "value": "={{ $json.dedupKey }}",
+              "type": "string"
+            },
+            {
+              "id": "f-portal",
+              "name": "Portal",
+              "value": "={{ $json.sourceName || $json.source }}",
+              "type": "string"
+            },
+            {
+              "id": "f-type",
+              "name": "Type",
+              "value": "={{ $json.opportunityType }}",
+              "type": "string"
+            },
+            {
+              "id": "f-country",
+              "name": "Country",
+              "value": "={{ $json.countryCode }}",
+              "type": "string"
+            },
+            {
+              "id": "f-title",
+              "name": "Title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "f-buyer",
+              "name": "Buyer",
+              "value": "={{ $json.buyerName || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-budget",
+              "name": "BudgetUSD",
+              "value": "={{ $json.budgetUsd ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-deadline",
+              "name": "Deadline",
+              "value": "={{ $json.deadlineAt ? String($json.deadlineAt).slice(0, 10) : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-days",
+              "name": "DaysLeft",
+              "value": "={{ $json.daysUntilDeadline ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-email",
+              "name": "BuyerEmail",
+              "value": "={{ $json.primaryEmail || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-cpv",
+              "name": "CPVCodes",
+              "value": "={{ Array.isArray($json.cpvCodes) ? $json.cpvCodes.join(', ') : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-query",
+              "name": "MatchedQuery",
+              "value": "={{ $json.matchedQuery || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f-url",
+              "name": "NoticeURL",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "f-scraped",
+              "name": "ScrapedAt",
+              "value": "={{ $json.scrapedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a5000001-0001-4000-8000-000000000007",
+      "name": "Format Sheet Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tenders",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "dedupKey"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "a5000001-0001-4000-8000-000000000008",
+      "name": "Upsert to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        960,
+        240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const rows = $input.all().map((item) => item.json);\nif (!rows.length) return [];\n\nconst top = rows.slice(0, 10);\nconst lines = top.map((r, i) => {\n  const budget = r.BudgetUSD !== '' && r.BudgetUSD !== null && r.BudgetUSD !== undefined\n    ? `$${Number(r.BudgetUSD).toLocaleString('en-US')} USD`\n    : 'Budget TBD';\n  const days = r.DaysLeft !== '' ? `${r.DaysLeft}d left` : 'No deadline';\n  const email = r.BuyerEmail ? ` | ${r.BuyerEmail}` : '';\n  const title = String(r.Title || 'Untitled').slice(0, 75);\n  return `${i + 1}. *[${r.Country || 'INTL'}]* <${r.NoticeURL}|${title}>\\n    ${r.Buyer || 'Gov Buyer'} · ${budget} · ${days}${email}`;\n});\n\nconst extra = rows.length > top.length ? `\\n_...and ${rows.length - top.length} more saved to Google Sheets._` : '';\nconst slackText = `*New Government Tenders & Grants: ${rows.length} found*\\n\\n${lines.join('\\n')}${extra}`;\n\nreturn [{ json: { count: rows.length, slackText } }];"
+      },
+      "id": "a5000001-0001-4000-8000-000000000009",
+      "name": "Build Slack Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.slackText }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "a5000001-0001-4000-8000-000000000010",
+      "name": "Send Slack Digest",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1220,
+        460
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekdays 08:30 UTC": {
+      "main": [
+        [
+          {
+            "node": "Fetch New Tenders & Grants (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch New Tenders & Grants (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch New Tenders & Grants (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Has New Records?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has New Records?": {
+      "main": [
+        [
+          {
+            "node": "Format Sheet Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Sheet Row": {
+      "main": [
+        [
+          {
+            "node": "Upsert to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a5000001-0001-4000-8000-000000000099",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
