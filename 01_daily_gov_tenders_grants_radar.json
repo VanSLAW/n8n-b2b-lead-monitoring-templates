@@ -1,36 +1,84 @@
 {
-  "name": "Daily Global Government Tenders & Grants Radar (EU, UK, US, FR, CA) to Google Sheets & Slack",
+  "name": "AI-Powered Government Tenders & Grants Qualification Pipeline (EU, UK, US, FR, CA)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Daily Global Government Tenders & Grants Radar\n\nAutomatically tracks newly published public procurement tenders and federal grants across **6 official government portals** — zero proxies, deduplicated, USD-normalized budgets, deadline countdowns, and verified buyer emails:\n- **EU TED** (27 EU countries + EEA)\n- **UK Contracts Finder** & **UK Find a Tender**\n- **France BOAMP**\n- **US Grants.gov**\n- **CanadaBuys**\n\n**Powered by:** [Global Public Tenders & Grants Finder](https://apify.com/slvan/global-public-tenders-grants) (`slvan/global-public-tenders-grants`)\n**Cost:** Uses Apify Pay-Per-Event pricing (`$2.20 / 1,000` new records on Free tier; `$0.00005` start fee). Because `onlyNew: true` is enabled, you only pay for **newly announced** opportunities.\n\n### More Proxy-Free Data Actors\nBrowse all 7 tools: https://apify.com/slvan",
-        "height": 340,
-        "width": 460,
+        "content": "## AI-Powered Government Tenders & Grants Radar\n\nAutomatically monitors **6 official government procurement & grant APIs** (EU TED, UK Contracts Finder, UK Find a Tender, France BOAMP, US Grants.gov, CanadaBuys), scores every new opportunity (`0-100`), routes high-value bids through an **AI Go/No-Go analyzer** to generate **Gmail inquiry drafts**, syncs all records to **Google Sheets**, and posts **Urgent + Daily Digest alerts to Slack**.\n\n### Required Credentials (Built-In n8n Nodes Only)\n1. **Apify HTTP Bearer Auth:** Create a token in [Apify Console -> Integrations](https://console.apify.com/account/integrations) for `slvan/global-public-tenders-grants` (`$2.20 / 1K` new records on Free tier; `onlyNew: true` avoids duplicate charges).\n2. **OpenAI API:** Used only for top high-priority bids (capped at 5/run by `Limit High-Priority Batch`).\n3. **Google Sheets OAuth2:** Spreadsheet with tabs `Tenders` and `LowFitArchive`.\n4. **Slack API:** Target channel for urgent high-value alerts, daily digests & ops errors.\n5. **Gmail OAuth2:** Creates safe review-first **Drafts** (never auto-sent) when a buyer email is present.",
+        "height": 360,
+        "width": 780,
         "color": 4
       },
-      "id": "a5000001-0001-4000-8000-000000000001",
-      "name": "Overview Note",
+      "id": "b1000001-0001-4000-8000-000000000001",
+      "name": "Overview & Setup Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -220,
-        -120
+        -280,
+        -440
       ]
     },
     {
       "parameters": {
-        "content": "## 2-Minute Setup Guide\n\n1. **Apify API Token:** Open **Fetch New Tenders & Grants (Apify)** → select/create an **HTTP Bearer Auth** credential using your token from [Apify Integrations](https://console.apify.com/account/integrations) (no community nodes required!).\n2. **Customize Filters:** Edit the JSON body (`queries`, `countries`, `minBudgetUsd`, `maxItems`, `monitorId`).\n3. **Connect Outputs:** Select your Google Sheet (create a tab named `Tenders` or let auto-map create columns on first run) and pick your Slack channel.\n4. **Test & Activate:** Click **Execute workflow**, then toggle **Active** for weekday alerts at 08:30 UTC.",
-        "height": 240,
-        "width": 560,
-        "color": 5
+        "content": "## Stage 1 · Config, Multi-Portal Fetch & Error Alerting\nCustomize queries, countries, budget thresholds, and your company profile in **Workflow Configuration**. The HTTP node uses `onlyNew: true` for incremental dedup and routes API errors to **Send Ops Error Alert (Slack)**.",
+        "height": 560,
+        "width": 900,
+        "color": 6
       },
-      "id": "a5000001-0001-4000-8000-000000000002",
-      "name": "Setup Guide",
+      "id": "b1000001-0001-4000-8000-000000000002",
+      "name": "Stage 1 Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        -120
+        -280,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 2 · Validation, Bid Fit Scoring & Priority Routing\nExits cleanly if 0 new notices arrived. Otherwise scores each bid (`0-100`) on USD budget, deadline urgency, verified procurement email, and capability keyword fit, then splits into **High Priority**, **Standard**, and **Low Fit** lanes.",
+        "height": 560,
+        "width": 820,
+        "color": 5
+      },
+      "id": "b1000001-0001-4000-8000-000000000003",
+      "name": "Stage 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 3A · High-Priority AI Go/No-Go Brief & Gmail Draft\nCaps LLM calls at 5 top bids/run to protect API spend. Generates a structured Go/No-Go brief, deliverables, risk flags & outreach copy, posts an instant Slack alert, upserts enriched rows to Google Sheets, and saves a **Gmail Draft** whenever a buyer email exists.",
+        "height": 520,
+        "width": 1460,
+        "color": 3
+      },
+      "id": "b1000001-0001-4000-8000-000000000004",
+      "name": "Stage 3A Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 3B · Standard CRM Sync, Daily Digest & Low-Fit Archive\nStandard qualified tenders upsert to the `Tenders` sheet by `dedupKey` and batch into **one Top-10 Slack digest** (zero channel spam). Low-fit records log separately to `LowFitArchive` for auditability.",
+        "height": 460,
+        "width": 1080,
+        "color": 7
+      },
+      "id": "b1000001-0001-4000-8000-000000000005",
+      "name": "Stage 3B Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        300
       ]
     },
     {
@@ -44,24 +92,101 @@
           ]
         }
       },
-      "id": "a5000001-0001-4000-8000-000000000003",
+      "id": "b1000001-0001-4000-8000-000000000010",
       "name": "Weekdays 08:30 UTC",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -120,
-        280
+        -200,
+        120
       ]
     },
     {
       "parameters": {},
-      "id": "a5000001-0001-4000-8000-000000000004",
+      "id": "b1000001-0001-4000-8000-000000000011",
       "name": "Manual Test Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -120,
-        460
+        -200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-queries",
+              "name": "queriesCsv",
+              "value": "software, cloud, AI",
+              "type": "string"
+            },
+            {
+              "id": "cfg-countries",
+              "name": "countriesCsv",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "cfg-min-budget",
+              "name": "minBudgetUsd",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "cfg-hot-budget",
+              "name": "highPriorityBudgetUsd",
+              "value": 100000,
+              "type": "number"
+            },
+            {
+              "id": "cfg-min-days",
+              "name": "minDaysUntilDeadline",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "cfg-max-items",
+              "name": "maxItems",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "cfg-monitor",
+              "name": "monitorId",
+              "value": "n8n-tenders-radar",
+              "type": "string"
+            },
+            {
+              "id": "cfg-profile",
+              "name": "companyProfile",
+              "value": "B2B software engineering, cloud migration, AI integration, and cybersecurity consultancy serving EU, UK, and North American public sector buyers.",
+              "type": "string"
+            },
+            {
+              "id": "cfg-sheet",
+              "name": "googleSheetId",
+              "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-slack",
+              "name": "slackChannelId",
+              "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b1000001-0001-4000-8000-000000000012",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        220
       ]
     },
     {
@@ -85,7 +210,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"queries\": [\"software\", \"cloud\", \"AI\"],\n  \"countries\": [],\n  \"openOnly\": true,\n  \"minDaysUntilDeadline\": 5,\n  \"minBudgetUsd\": 0,\n  \"onlyWithEmail\": false,\n  \"outputMode\": \"opportunities\",\n  \"sortBy\": \"relevance\",\n  \"maxItems\": 30,\n  \"onlyNew\": true,\n  \"monitorId\": \"n8n-tenders-radar\",\n  \"includeDescription\": false\n}",
+        "jsonBody": "={{ JSON.stringify({ queries: String($json.queriesCsv || 'software, cloud, AI').split(',').map(s => s.trim()).filter(Boolean), countries: String($json.countriesCsv || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean), openOnly: true, minDaysUntilDeadline: Number($json.minDaysUntilDeadline ?? 5), minBudgetUsd: Number($json.minBudgetUsd ?? 0), onlyWithEmail: false, outputMode: 'opportunities', sortBy: 'relevance', maxItems: Number($json.maxItems ?? 30), onlyNew: true, monitorId: String($json.monitorId || 'n8n-tenders-radar'), includeDescription: true }) }}",
         "options": {
           "response": {
             "response": {
@@ -95,18 +220,47 @@
           "timeout": 250000
         }
       },
-      "id": "a5000001-0001-4000-8000-000000000005",
+      "id": "b1000001-0001-4000-8000-000000000013",
       "name": "Fetch New Tenders & Grants (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        160,
-        360
+        340,
+        220
       ],
+      "onError": "continueErrorOutput",
       "credentials": {
         "httpBearerAuth": {
           "id": "REPLACE_WITH_APIFY_BEARER_CREDENTIAL_ID",
           "name": "Apify API Token (Bearer Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ ':warning: *Government Tenders Radar failed*\\nMonitor ID: `' + ($('Workflow Configuration').first().json.monitorId || 'default') + '`\\nError: ' + ($json.error?.message || $json.message || 'HTTP request failed') }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "b1000001-0001-4000-8000-000000000014",
+      "name": "Send Ops Error Alert (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        340,
+        410
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Account"
         }
       }
     },
@@ -134,122 +288,299 @@
         },
         "options": {}
       },
-      "id": "a5000001-0001-4000-8000-000000000006",
-      "name": "Has New Records?",
+      "id": "b1000001-0001-4000-8000-000000000020",
+      "name": "Has New Opportunities?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        420,
-        360
+        720,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b1000001-0001-4000-8000-000000000021",
+      "name": "No New Tenders (Exit)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        410
       ]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Workflow Configuration').first().json;\nconst hotBudget = Number(cfg.highPriorityBudgetUsd || 100000);\nconst queryTerms = String(cfg.queriesCsv || '')\n  .toLowerCase()\n  .split(',')\n  .map((s) => s.trim())\n  .filter((s) => s.length >= 2);\nconst profileTerms = String(cfg.companyProfile || '')\n  .toLowerCase()\n  .split(/[^a-z0-9]+/)\n  .filter((w) => w.length >= 4);\nconst matchTerms = [...new Set([...queryTerms, ...profileTerms.slice(0, 12)])];\n\nconst out = [];\nfor (const item of $input.all()) {\n  const r = item.json || {};\n  if (!r.dedupKey) continue;\n\n  const budgetUsd = r.budgetUsd !== null && r.budgetUsd !== undefined && r.budgetUsd !== '' ? Number(r.budgetUsd) : null;\n  const daysLeft = r.daysUntilDeadline !== null && r.daysUntilDeadline !== undefined && r.daysUntilDeadline !== '' ? Number(r.daysUntilDeadline) : null;\n  const primaryEmail = String(r.primaryEmail || '').trim();\n  const haystack = `${r.title || ''} ${r.descriptionSnippet || ''} ${r.description || ''}`.toLowerCase();\n\n  let score = 0;\n  const reasons = [];\n\n  if (budgetUsd !== null && !Number.isNaN(budgetUsd)) {\n    if (budgetUsd >= hotBudget) {\n      score += 35;\n      reasons.push(`High budget ($${Math.round(budgetUsd).toLocaleString('en-US')} USD)`);\n    } else if (budgetUsd > 0) {\n      score += 20;\n      reasons.push(`Disclosed budget ($${Math.round(budgetUsd).toLocaleString('en-US')} USD)`);\n    }\n  } else {\n    score += 5;\n  }\n\n  if (primaryEmail) {\n    score += 20;\n    reasons.push('Direct buyer email');\n  }\n\n  if (daysLeft !== null && !Number.isNaN(daysLeft)) {\n    if (daysLeft >= 7 && daysLeft <= 45) {\n      score += 20;\n      reasons.push(`Actionable window (${daysLeft}d left)`);\n    } else if (daysLeft > 45) {\n      score += 12;\n      reasons.push(`Long runway (${daysLeft}d left)`);\n    } else if (daysLeft >= 1) {\n      score += 10;\n      reasons.push(`Urgent deadline (${daysLeft}d left)`);\n    }\n  }\n\n  const hits = matchTerms.filter((t) => haystack.includes(t));\n  const kwScore = Math.min(25, hits.length * 8);\n  score += kwScore;\n  if (hits.length) reasons.push(`Matched: ${hits.slice(0, 4).join(', ')}`);\n\n  let priorityTier = 'low';\n  if (score >= 70 || (budgetUsd !== null && budgetUsd >= hotBudget && (daysLeft === null || daysLeft >= 5))) {\n    priorityTier = 'high';\n  } else if (score >= 40) {\n    priorityTier = 'standard';\n  }\n\n  const snippet = String(r.descriptionSnippet || r.description || '').replace(/\\s+/g, ' ').trim().slice(0, 900);\n\n  out.push({\n    json: {\n      dedupKey: String(r.dedupKey),\n      Portal: String(r.sourceName || r.source || ''),\n      Type: String(r.opportunityType || 'tender'),\n      Country: String(r.countryCode || 'INTL'),\n      Title: String(r.title || 'Untitled opportunity'),\n      Buyer: String(r.buyerName || ''),\n      BudgetUSD: budgetUsd !== null && !Number.isNaN(budgetUsd) ? Math.round(budgetUsd) : '',\n      Deadline: r.deadlineAt ? String(r.deadlineAt).slice(0, 10) : '',\n      DaysLeft: daysLeft !== null && !Number.isNaN(daysLeft) ? daysLeft : '',\n      BuyerEmail: primaryEmail,\n      CPVCodes: Array.isArray(r.cpvCodes) ? r.cpvCodes.join(', ') : '',\n      MatchedQuery: String(r.matchedQuery || ''),\n      NoticeURL: String(r.url || ''),\n      ScrapedAt: String(r.scrapedAt || new Date().toISOString()),\n      DescriptionSnippet: snippet,\n      Score: score,\n      PriorityTier: priorityTier,\n      ScoreReasons: reasons.join(' | '),\n      AIRecommendation: '',\n      AIFitSummary: '',\n    },\n  });\n}\n\nout.sort((a, b) => (b.json.Score || 0) - (a.json.Score || 0));\nreturn out;"
+      },
+      "id": "b1000001-0001-4000-8000-000000000022",
+      "name": "Score & Normalize Tenders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
             {
-              "id": "f-dedup",
-              "name": "dedupKey",
-              "value": "={{ $json.dedupKey }}",
-              "type": "string"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "tier-high",
+                    "leftValue": "={{ $json.PriorityTier }}",
+                    "rightValue": "high",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "High Priority"
             },
             {
-              "id": "f-portal",
-              "name": "Portal",
-              "value": "={{ $json.sourceName || $json.source }}",
-              "type": "string"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "tier-standard",
+                    "leftValue": "={{ $json.PriorityTier }}",
+                    "rightValue": "standard",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Standard"
             },
             {
-              "id": "f-type",
-              "name": "Type",
-              "value": "={{ $json.opportunityType }}",
-              "type": "string"
-            },
-            {
-              "id": "f-country",
-              "name": "Country",
-              "value": "={{ $json.countryCode }}",
-              "type": "string"
-            },
-            {
-              "id": "f-title",
-              "name": "Title",
-              "value": "={{ $json.title }}",
-              "type": "string"
-            },
-            {
-              "id": "f-buyer",
-              "name": "Buyer",
-              "value": "={{ $json.buyerName || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-budget",
-              "name": "BudgetUSD",
-              "value": "={{ $json.budgetUsd ?? '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-deadline",
-              "name": "Deadline",
-              "value": "={{ $json.deadlineAt ? String($json.deadlineAt).slice(0, 10) : '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-days",
-              "name": "DaysLeft",
-              "value": "={{ $json.daysUntilDeadline ?? '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-email",
-              "name": "BuyerEmail",
-              "value": "={{ $json.primaryEmail || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-cpv",
-              "name": "CPVCodes",
-              "value": "={{ Array.isArray($json.cpvCodes) ? $json.cpvCodes.join(', ') : '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-query",
-              "name": "MatchedQuery",
-              "value": "={{ $json.matchedQuery || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-url",
-              "name": "NoticeURL",
-              "value": "={{ $json.url }}",
-              "type": "string"
-            },
-            {
-              "id": "f-scraped",
-              "name": "ScrapedAt",
-              "value": "={{ $json.scrapedAt }}",
-              "type": "string"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "tier-low",
+                    "leftValue": "={{ $json.PriorityTier }}",
+                    "rightValue": "low",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Low Fit"
             }
           ]
         },
         "options": {}
       },
-      "id": "a5000001-0001-4000-8000-000000000007",
-      "name": "Format Sheet Row",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "b1000001-0001-4000-8000-000000000023",
+      "name": "Route by Bid Priority",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
       "position": [
-        680,
-        360
+        1240,
+        220
       ]
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "b1000001-0001-4000-8000-000000000030",
+      "name": "Limit High-Priority Batch",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'You are a B2G bid qualification analyst. Evaluate this public tender/grant against our company profile and draft a concise, professional clarification/expression-of-interest email.\\n\\nCompany Profile: ' + $('Workflow Configuration').first().json.companyProfile + '\\n\\nTender Title: ' + $json.Title + '\\nPortal: ' + $json.Portal + ' (' + $json.Country + ')\\nBuyer: ' + $json.Buyer + '\\nBudget USD: ' + ($json.BudgetUSD || 'Undisclosed') + '\\nDeadline: ' + ($json.Deadline || 'Unknown') + ' (' + ($json.DaysLeft || '?') + ' days left)\\nCPV Codes: ' + ($json.CPVCodes || 'N/A') + '\\nSummary: ' + ($json.DescriptionSnippet || 'No description provided') }}",
+        "hasOutputParser": true
+      },
+      "id": "b1000001-0001-4000-8000-000000000031",
+      "name": "AI Bid Go/No-Go Analyzer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        1840,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "b1000001-0001-4000-8000-000000000032",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        140
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"recommendation\": \"GO\",\n  \"fitSummary\": \"Strong alignment with public-sector cloud modernization requirements and feasible timeline.\",\n  \"keyDeliverables\": [\n    \"Cloud architecture assessment\",\n    \"Platform migration\",\n    \"Managed support\"\n  ],\n  \"riskFlags\": [\n    \"Requires local language compliance check\"\n  ],\n  \"emailSubject\": \"Expression of Interest & Clarification Request \\u2014 Cloud Modernization Tender\",\n  \"emailBody\": \"Dear Procurement Team,\\n\\nWe noticed your published tender and would like to request the full specification package and confirm eligibility requirements for international bidders.\\n\\nBest regards,\\nBid Team\"\n}"
+      },
+      "id": "b1000001-0001-4000-8000-000000000033",
+      "name": "Structured Bid Brief Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2000,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const tender = $('Limit High-Priority Batch').item.json;\nconst ai = ($json && $json.output && typeof $json.output === 'object') ? $json.output : ($json || {});\nconst deliverables = Array.isArray(ai.keyDeliverables) ? ai.keyDeliverables.join('; ') : '';\nconst risks = Array.isArray(ai.riskFlags) ? ai.riskFlags.join('; ') : '';\nconst budgetText = tender.BudgetUSD !== '' ? `$${Number(tender.BudgetUSD).toLocaleString('en-US')} USD` : 'Budget TBD';\nconst daysText = tender.DaysLeft !== '' ? `${tender.DaysLeft}d left` : 'No deadline';\nconst rec = String(ai.recommendation || 'REVIEW').toUpperCase();\n\nconst urgentSlackText = [\n  `:fire: *High-Priority Bid [${rec}] — Score ${tender.Score}/100*`,\n  `*[${tender.Country}]* <${tender.NoticeURL}|${tender.Title}>`,\n  `*Buyer:* ${tender.Buyer || 'Gov Buyer'} · *Budget:* ${budgetText} · *Deadline:* ${daysText}`,\n  `*AI Fit Summary:* ${ai.fitSummary || 'Review specification'}`,\n  deliverables ? `*Deliverables:* ${deliverables}` : '',\n  risks ? `*Risks:* ${risks}` : '',\n  tender.BuyerEmail ? `*Contact:* ${tender.BuyerEmail} _(Gmail draft queued)_` : '*Contact:* No email listed (check portal link)',\n].filter(Boolean).join('\\n');\n\nreturn {\n  json: {\n    ...tender,\n    AIRecommendation: rec,\n    AIFitSummary: String(ai.fitSummary || ''),\n    KeyDeliverables: deliverables,\n    RiskFlags: risks,\n    DraftEmailSubject: String(ai.emailSubject || `Inquiry: ${tender.Title.slice(0, 80)}`),\n    DraftEmailBody: String(ai.emailBody || ''),\n    UrgentSlackText: urgentSlackText,\n  },\n};"
+      },
+      "id": "b1000001-0001-4000-8000-000000000034",
+      "name": "Merge AI Brief With Tender",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-has-email",
+              "leftValue": "={{ $json.BuyerEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1000001-0001-4000-8000-000000000035",
+      "name": "Has Buyer Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $json.DraftEmailSubject }}",
+        "emailType": "text",
+        "message": "={{ $json.DraftEmailBody + '\\n\\nReference Notice: ' + $json.NoticeURL }}",
+        "options": {
+          "toEmail": "={{ $json.BuyerEmail }}"
+        }
+      },
+      "id": "b1000001-0001-4000-8000-000000000036",
+      "name": "Create Inquiry Draft (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2700,
+        -140
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.UrgentSlackText }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "b1000001-0001-4000-8000-000000000037",
+      "name": "Send Urgent High-Value Alert (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        60
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
     },
     {
       "parameters": {
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "value": "={{ $('Workflow Configuration').first().json.googleSheetId }}",
           "mode": "id"
         },
         "sheetName": {
@@ -267,13 +598,51 @@
         },
         "options": {}
       },
-      "id": "a5000001-0001-4000-8000-000000000008",
-      "name": "Upsert to Google Sheets",
+      "id": "b1000001-0001-4000-8000-000000000038",
+      "name": "Upsert High-Priority CRM (Sheets)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        960,
-        240
+        2700,
+        60
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tenders",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "dedupKey"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b1000001-0001-4000-8000-000000000040",
+      "name": "Upsert Standard Tenders (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1620,
+        410
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -285,15 +654,15 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const rows = $input.all().map((item) => item.json);\nif (!rows.length) return [];\n\nconst top = rows.slice(0, 10);\nconst lines = top.map((r, i) => {\n  const budget = r.BudgetUSD !== '' && r.BudgetUSD !== null && r.BudgetUSD !== undefined\n    ? `$${Number(r.BudgetUSD).toLocaleString('en-US')} USD`\n    : 'Budget TBD';\n  const days = r.DaysLeft !== '' ? `${r.DaysLeft}d left` : 'No deadline';\n  const email = r.BuyerEmail ? ` | ${r.BuyerEmail}` : '';\n  const title = String(r.Title || 'Untitled').slice(0, 75);\n  return `${i + 1}. *[${r.Country || 'INTL'}]* <${r.NoticeURL}|${title}>\\n    ${r.Buyer || 'Gov Buyer'} · ${budget} · ${days}${email}`;\n});\n\nconst extra = rows.length > top.length ? `\\n_...and ${rows.length - top.length} more saved to Google Sheets._` : '';\nconst slackText = `*New Government Tenders & Grants: ${rows.length} found*\\n\\n${lines.join('\\n')}${extra}`;\n\nreturn [{ json: { count: rows.length, slackText } }];"
+        "jsCode": "const rows = $input.all().map((item) => item.json);\nif (!rows.length) return [];\n\nconst top = rows.slice(0, 10);\nconst lines = top.map((r, i) => {\n  const budget = r.BudgetUSD !== '' && r.BudgetUSD !== null && r.BudgetUSD !== undefined\n    ? `$${Number(r.BudgetUSD).toLocaleString('en-US')} USD`\n    : 'Budget TBD';\n  const days = r.DaysLeft !== '' ? `${r.DaysLeft}d left` : 'No deadline';\n  const email = r.BuyerEmail ? ` | ${r.BuyerEmail}` : '';\n  const title = String(r.Title || 'Untitled').slice(0, 75);\n  return `${i + 1}. *[${r.Country || 'INTL'} · ${r.Score}pts]* <${r.NoticeURL}|${title}>\\n    ${r.Buyer || 'Gov Buyer'} · ${budget} · ${days}${email}`;\n});\n\nconst extra = rows.length > top.length ? `\\n_...and ${rows.length - top.length} more saved to Google Sheets._` : '';\nconst slackText = `*Daily Standard Government Tenders Digest: ${rows.length} qualified*\\n\\n${lines.join('\\n')}${extra}`;\n\nreturn [{ json: { count: rows.length, slackText } }];"
       },
-      "id": "a5000001-0001-4000-8000-000000000009",
-      "name": "Build Slack Digest",
+      "id": "b1000001-0001-4000-8000-000000000041",
+      "name": "Build Daily Top-10 Slack Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        960,
-        460
+        1620,
+        590
       ]
     },
     {
@@ -301,7 +670,7 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "value": "={{ $('Workflow Configuration').first().json.slackChannelId }}",
           "mode": "id"
         },
         "text": "={{ $json.slackText }}",
@@ -309,18 +678,56 @@
           "includeLinkToWorkflow": false
         }
       },
-      "id": "a5000001-0001-4000-8000-000000000010",
-      "name": "Send Slack Digest",
+      "id": "b1000001-0001-4000-8000-000000000042",
+      "name": "Post Daily Digest (Slack)",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1220,
-        460
+        1920,
+        590
       ],
       "credentials": {
         "slackApi": {
           "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
           "name": "Slack Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "LowFitArchive",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "dedupKey"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b1000001-0001-4000-8000-000000000043",
+      "name": "Archive Low-Fit Notices (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2240,
+        470
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
         }
       }
     }
@@ -331,7 +738,7 @@
       "main": [
         [
           {
-            "node": "Fetch New Tenders & Grants (Apify)",
+            "node": "Workflow Configuration",
             "type": "main",
             "index": 0
           }
@@ -339,6 +746,17 @@
       ]
     },
     "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
       "main": [
         [
           {
@@ -353,45 +771,160 @@
       "main": [
         [
           {
-            "node": "Has New Records?",
+            "node": "Has New Opportunities?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Ops Error Alert (Slack)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Has New Records?": {
+    "Has New Opportunities?": {
       "main": [
         [
           {
-            "node": "Format Sheet Row",
+            "node": "Score & Normalize Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No New Tenders (Exit)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format Sheet Row": {
+    "Score & Normalize Tenders": {
       "main": [
         [
           {
-            "node": "Upsert to Google Sheets",
+            "node": "Route by Bid Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Bid Priority": {
+      "main": [
+        [
+          {
+            "node": "Limit High-Priority Batch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert Standard Tenders (Sheets)",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Build Slack Digest",
+            "node": "Build Daily Top-10 Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Low-Fit Notices (Sheets)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build Slack Digest": {
+    "Limit High-Priority Batch": {
       "main": [
         [
           {
-            "node": "Send Slack Digest",
+            "node": "AI Bid Go/No-Go Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Bid Go/No-Go Analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Bid Brief Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Bid Go/No-Go Analyzer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Bid Go/No-Go Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Merge AI Brief With Tender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge AI Brief With Tender": {
+      "main": [
+        [
+          {
+            "node": "Has Buyer Email?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Urgent High-Value Alert (Slack)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upsert High-Priority CRM (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Buyer Email?": {
+      "main": [
+        [
+          {
+            "node": "Create Inquiry Draft (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Daily Top-10 Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Daily Digest (Slack)",
             "type": "main",
             "index": 0
           }
@@ -403,7 +936,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "a5000001-0001-4000-8000-000000000099",
+  "versionId": "b1000001-0001-4000-8000-000000000099",
   "meta": {
     "templateCredsSetupCompleted": false
   },

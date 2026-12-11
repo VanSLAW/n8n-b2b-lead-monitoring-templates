@@ -1,36 +1,84 @@
 {
-  "name": "Weekly Podcast Host Email & Sponsor Outreach Pipeline to Google Sheets & Slack",
+  "name": "AI-Powered Podcast Host Email, Sponsor & Guest Outreach Pipeline (Apple + RSS)",
   "nodes": [
     {
       "parameters": {
-        "content": "## Weekly Podcast Host Email & Sponsor Lead Finder\n\nDiscovers **active** podcasts by keyword or Apple Podcasts chart genre, parses live RSS feeds in seconds, prioritizes **show-specific contact emails** over generic network inboxes, detects **sponsor & guest-pitch signals**, and skips dead/inactive shows.\n\n**Powered by:** [Podcast Host Email & Sponsor Finder](https://apify.com/slvan/podcast-host-email-finder) (`slvan/podcast-host-email-finder`)\n**Cost:** Uses Apify Pay-Per-Event pricing (`$2.50 / 1,000` podcasts on Free tier; `$0.00005` start fee). Optional `enrichWebsiteContacts: true` visits creator websites only when needed (`$1.50 / 1,000` domains with new contacts). `onlyNew: true` avoids paying twice for the same podcast.\n\n### More Proxy-Free Data Actors\nBrowse all 7 tools: https://apify.com/slvan",
-        "height": 340,
-        "width": 460,
-        "color": 6
+        "content": "## AI-Powered Podcast Host Email & Sponsor Pipeline\n\nAutomatically discovers active podcasts via **Apple Podcasts + live RSS feeds**, filters out inactive shows and generic hosting-platform inboxes (such as Megaphone and Anchor), scores each show (`0-100`) on sponsor & guest-booking fit, runs top leads through an **AI pitch writer** to save ready-to-review **Gmail Drafts**, syncs to **Google Sheets**, and posts **Slack alerts & weekly digests**.\n\n### Required Credentials (Built-In n8n Nodes Only)\n1. **Apify HTTP Bearer Auth:** Create a token in [Apify Console -> Integrations](https://console.apify.com/account/integrations) for `slvan/podcast-host-email-finder` (`$2.50 / 1K` podcasts on Free tier; `onlyNew: true` prevents duplicate billing).\n2. **OpenAI API:** Used only for top high-priority podcasts (capped at 5/run by `Limit High-Priority Batch`).\n3. **Google Sheets OAuth2:** Spreadsheet with tabs `PodcastLeads` and `LowFitPodcasts`.\n4. **Slack API:** Channel for urgent hot leads, weekly Top-10 digests & ops error alerts.\n5. **Gmail OAuth2:** Saves safe review-first **Drafts** (never auto-sent) whenever a verified host email exists.",
+        "height": 360,
+        "width": 780,
+        "color": 4
       },
-      "id": "a3000001-0001-4000-8000-000000000001",
-      "name": "Overview Note",
+      "id": "b2000001-0001-4000-8000-000000000001",
+      "name": "Overview & Setup Guide",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -220,
-        -120
+        -280,
+        -440
       ]
     },
     {
       "parameters": {
-        "content": "## 2-Minute Setup Guide\n\n1. **Apify API Token:** Open **Find Active Podcast Leads (Apify)** → select/create an **HTTP Bearer Auth** credential using your token from [Apify Integrations](https://console.apify.com/account/integrations) (uses built-in HTTP node — zero community nodes required!).\n2. **Customize Niche:** Edit `searchTerms`, `chartGenres`, `countries`, `activeWithinDays`, or switch on `requireSponsorSignal` / `requireGuestSignal` / `enrichWebsiteContacts`.\n3. **Connect Outputs:** Select your Google Sheet (tab `PodcastLeads`) and Slack channel.\n4. **Test & Activate:** Run once manually, then enable the weekly Monday 09:00 UTC schedule.",
-        "height": 240,
-        "width": 560,
-        "color": 5
+        "content": "## Stage 1 · Config, Podcast Discovery & Error Alerting\nCustomize search terms, countries, activity recency, and your brand's outreach goal in **Workflow Configuration**. Calls Apify with `onlyNew: true` incremental dedup and routes API errors to **Send Ops Error Alert (Slack)**.",
+        "height": 560,
+        "width": 900,
+        "color": 6
       },
-      "id": "a3000001-0001-4000-8000-000000000002",
-      "name": "Setup Guide",
+      "id": "b2000001-0001-4000-8000-000000000002",
+      "name": "Stage 1 Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        280,
-        -120
+        -280,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 2 · Validation, Sponsor/Guest Scoring & Priority Routing\nExits cleanly when 0 new podcasts match. Otherwise scores each show (`0-100`) on direct host email availability, sponsorship & guest-booking cues, media kit URL, recent activity, and episode depth, then routes into **High Priority**, **Standard**, and **Low Fit** lanes.",
+        "height": 560,
+        "width": 820,
+        "color": 5
+      },
+      "id": "b2000001-0001-4000-8000-000000000003",
+      "name": "Stage 2 Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 3A · High-Priority AI Pitch Writer & Gmail Draft\nCaps LLM calls at 5 top podcasts/run to protect spend. Uses episode context & sponsor signals to draft a personalized sponsorship or guest pitch, posts a hot-lead Slack alert, updates `PodcastLeads` in Google Sheets, and saves a **Gmail Draft** whenever a host email exists.",
+        "height": 520,
+        "width": 1460,
+        "color": 3
+      },
+      "id": "b2000001-0001-4000-8000-000000000004",
+      "name": "Stage 3A Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Stage 3B · Standard CRM Sync, Weekly Digest & Low-Fit Archive\nStandard shows upsert cleanly to `PodcastLeads` by `dedupKey` and batch into **one weekly Top-10 Slack digest** (zero spam). Low-fit shows archive to `LowFitPodcasts` for reference.",
+        "height": 460,
+        "width": 1080,
+        "color": 7
+      },
+      "id": "b2000001-0001-4000-8000-000000000005",
+      "name": "Stage 3B Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        300
       ]
     },
     {
@@ -44,24 +92,101 @@
           ]
         }
       },
-      "id": "a3000001-0001-4000-8000-000000000003",
+      "id": "b2000001-0001-4000-8000-000000000010",
       "name": "Mondays 09:00 UTC",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -120,
-        280
+        -200,
+        120
       ]
     },
     {
       "parameters": {},
-      "id": "a3000001-0001-4000-8000-000000000004",
+      "id": "b2000001-0001-4000-8000-000000000011",
       "name": "Manual Test Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -120,
-        460
+        -200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p-terms",
+              "name": "searchTermsCsv",
+              "value": "B2B SaaS, AI startups",
+              "type": "string"
+            },
+            {
+              "id": "p-countries",
+              "name": "countriesCsv",
+              "value": "us",
+              "type": "string"
+            },
+            {
+              "id": "p-active",
+              "name": "activeWithinDays",
+              "value": 60,
+              "type": "number"
+            },
+            {
+              "id": "p-min-ep",
+              "name": "minEpisodes",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "p-enrich",
+              "name": "enrichWebsiteContacts",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "p-max",
+              "name": "maxItems",
+              "value": 30,
+              "type": "number"
+            },
+            {
+              "id": "p-monitor",
+              "name": "monitorId",
+              "value": "n8n-podcast-leads",
+              "type": "string"
+            },
+            {
+              "id": "p-goal",
+              "name": "outreachGoal",
+              "value": "Podcast sponsorship and founder guest-booking outreach for a B2B SaaS & AI automation brand targeting startup founders, marketers, and engineering leaders.",
+              "type": "string"
+            },
+            {
+              "id": "p-sheet",
+              "name": "googleSheetId",
+              "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "p-slack",
+              "name": "slackChannelId",
+              "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b2000001-0001-4000-8000-000000000012",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        60,
+        220
       ]
     },
     {
@@ -85,7 +210,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"searchTerms\": [\"B2B SaaS\", \"AI startups\"],\n  \"countries\": [\"us\"],\n  \"activeWithinDays\": 60,\n  \"minEpisodes\": 15,\n  \"onlyWithEmail\": true,\n  \"requireSponsorSignal\": false,\n  \"requireGuestSignal\": false,\n  \"enrichWebsiteContacts\": false,\n  \"sortBy\": \"relevance\",\n  \"maxItems\": 30,\n  \"onlyNew\": true,\n  \"monitorId\": \"n8n-podcast-leads\",\n  \"includeDescription\": false,\n  \"includeRecentEpisodes\": false\n}",
+        "jsonBody": "={{ JSON.stringify({ searchTerms: String($json.searchTermsCsv || 'B2B SaaS, AI startups').split(',').map(s => s.trim()).filter(Boolean), countries: String($json.countriesCsv || 'us').split(',').map(s => s.trim().toLowerCase()).filter(Boolean), activeWithinDays: Number($json.activeWithinDays ?? 60), minEpisodes: Number($json.minEpisodes ?? 15), onlyWithEmail: false, requireSponsorSignal: false, requireGuestSignal: false, enrichWebsiteContacts: Boolean($json.enrichWebsiteContacts), sortBy: 'relevance', maxItems: Number($json.maxItems ?? 30), onlyNew: true, monitorId: String($json.monitorId || 'n8n-podcast-leads'), includeDescription: true, includeRecentEpisodes: false }) }}",
         "options": {
           "response": {
             "response": {
@@ -95,18 +220,47 @@
           "timeout": 250000
         }
       },
-      "id": "a3000001-0001-4000-8000-000000000005",
+      "id": "b2000001-0001-4000-8000-000000000013",
       "name": "Find Active Podcast Leads (Apify)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        160,
-        360
+        340,
+        220
       ],
+      "onError": "continueErrorOutput",
       "credentials": {
         "httpBearerAuth": {
           "id": "REPLACE_WITH_APIFY_BEARER_CREDENTIAL_ID",
           "name": "Apify API Token (Bearer Auth)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ ':warning: *Podcast Sponsor Pipeline failed*\\nMonitor ID: `' + ($('Workflow Configuration').first().json.monitorId || 'default') + '`\\nError: ' + ($json.error?.message || $json.message || 'HTTP request failed') }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "b2000001-0001-4000-8000-000000000014",
+      "name": "Send Ops Error Alert (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        340,
+        410
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Account"
         }
       }
     },
@@ -120,7 +274,7 @@
           },
           "conditions": [
             {
-              "id": "cond-dedup-key",
+              "id": "cond-pod-dedup",
               "leftValue": "={{ $json.dedupKey }}",
               "rightValue": "",
               "operator": {
@@ -134,128 +288,299 @@
         },
         "options": {}
       },
-      "id": "a3000001-0001-4000-8000-000000000006",
-      "name": "Has New Shows?",
+      "id": "b2000001-0001-4000-8000-000000000020",
+      "name": "Has New Podcasts?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        420,
-        360
+        720,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b2000001-0001-4000-8000-000000000021",
+      "name": "No New Podcasts (Exit)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        410
       ]
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
+        "mode": "runOnceForAllItems",
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  const r = item.json || {};\n  if (!r.dedupKey) continue;\n\n  const hostEmail = String(r.hostEmail || (Array.isArray(r.emails) && r.emails[0]) || '').trim();\n  const daysSince = r.daysSinceLastEpisode !== null && r.daysSinceLastEpisode !== undefined && r.daysSinceLastEpisode !== '' ? Number(r.daysSinceLastEpisode) : null;\n  const epCount = Number(r.episodeCount || 0);\n  const hasSponsor = Boolean(r.hasSponsorSignal);\n  const acceptsGuests = Boolean(r.acceptsGuestsSignal);\n  const mediaKit = String(r.mediaKitUrl || r.monetizationUrl || '').trim();\n\n  let score = 0;\n  const reasons = [];\n\n  if (hostEmail) {\n    score += 25;\n    reasons.push(`Direct email (${r.emailSource || 'rss'})`);\n  }\n  if (hasSponsor) {\n    score += 20;\n    reasons.push('Sponsor signal');\n  }\n  if (acceptsGuests) {\n    score += 15;\n    reasons.push('Accepts guests');\n  }\n  if (mediaKit) {\n    score += 10;\n    reasons.push('Media kit / monetization link');\n  }\n  if (daysSince !== null && !Number.isNaN(daysSince)) {\n    if (daysSince <= 14) {\n      score += 15;\n      reasons.push(`Very active (${daysSince}d ago)`);\n    } else if (daysSince <= 30) {\n      score += 10;\n      reasons.push(`Active (${daysSince}d ago)`);\n    } else if (daysSince <= 60) {\n      score += 5;\n    }\n  }\n  if (epCount >= 50) {\n    score += 15;\n    reasons.push(`Established (${epCount} eps)`);\n  } else if (epCount >= 20) {\n    score += 8;\n    reasons.push(`${epCount} eps`);\n  }\n\n  let priorityTier = 'low';\n  if (score >= 65 || (hostEmail && (hasSponsor || mediaKit) && epCount >= 20)) {\n    priorityTier = 'high';\n  } else if (score >= 35) {\n    priorityTier = 'standard';\n  }\n\n  const socials = [r.socialX, r.socialLinkedin, r.socialYoutube, r.socialInstagram].filter(Boolean).join(' | ');\n  const desc = String(r.descriptionSnippet || r.description || '').replace(/\\s+/g, ' ').trim().slice(0, 800);\n\n  out.push({\n    json: {\n      dedupKey: String(r.dedupKey),\n      Title: String(r.title || 'Untitled Podcast'),\n      HostOrAuthor: String(r.ownerName || r.author || ''),\n      HostEmail: hostEmail,\n      EmailSource: String(r.emailSource || ''),\n      PrimaryGenre: String(r.primaryGenre || ''),\n      Episodes: epCount,\n      DaysSinceLastEp: daysSince !== null && !Number.isNaN(daysSince) ? daysSince : '',\n      PublishCadence: String(r.publishCadence || ''),\n      HostingPlatform: String(r.hostingPlatform || ''),\n      HasSponsorSignal: hasSponsor ? 'Yes' : 'No',\n      AcceptsGuests: acceptsGuests ? 'Yes' : 'No',\n      MediaKitURL: mediaKit,\n      WebsiteURL: String(r.websiteUrl || ''),\n      AppleURL: String(r.appleUrl || ''),\n      LatestEpisode: String(r.latestEpisodeTitle || ''),\n      SocialLinks: socials,\n      DescriptionSnippet: desc,\n      Score: score,\n      PriorityTier: priorityTier,\n      ScoreReasons: reasons.join(' | '),\n      AIPitchAngle: '',\n      AIFitSummary: '',\n    },\n  });\n}\n\nout.sort((a, b) => (b.json.Score || 0) - (a.json.Score || 0));\nreturn out;"
+      },
+      "id": "b2000001-0001-4000-8000-000000000022",
+      "name": "Score & Normalize Podcasts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
             {
-              "id": "f-dedup",
-              "name": "dedupKey",
-              "value": "={{ $json.dedupKey }}",
-              "type": "string"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "pod-high",
+                    "leftValue": "={{ $json.PriorityTier }}",
+                    "rightValue": "high",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "High Priority"
             },
             {
-              "id": "f-title",
-              "name": "Podcast",
-              "value": "={{ $json.title }}",
-              "type": "string"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "pod-std",
+                    "leftValue": "={{ $json.PriorityTier }}",
+                    "rightValue": "standard",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Standard"
             },
             {
-              "id": "f-host",
-              "name": "HostOrOwner",
-              "value": "={{ $json.ownerName || $json.author || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-email",
-              "name": "HostEmail",
-              "value": "={{ $json.hostEmail || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-allemails",
-              "name": "AllEmails",
-              "value": "={{ Array.isArray($json.emails) ? $json.emails.join(', ') : '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-genre",
-              "name": "Genre",
-              "value": "={{ $json.primaryGenre || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-eps",
-              "name": "Episodes",
-              "value": "={{ $json.episodeCount ?? '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-last",
-              "name": "LatestEpisode",
-              "value": "={{ $json.latestEpisodeDate ? String($json.latestEpisodeDate).slice(0, 10) : '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-cadence",
-              "name": "Cadence",
-              "value": "={{ $json.publishCadence || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-sponsor",
-              "name": "SponsorSignal",
-              "value": "={{ $json.hasSponsorSignal ? 'Yes' : 'No' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-guest",
-              "name": "AcceptsGuests",
-              "value": "={{ $json.acceptsGuestsSignal ? 'Yes' : 'No' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-web",
-              "name": "Website",
-              "value": "={{ $json.websiteUrl || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-x",
-              "name": "TwitterX",
-              "value": "={{ $json.socialX || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-li",
-              "name": "LinkedIn",
-              "value": "={{ $json.socialLinkedin || '' }}",
-              "type": "string"
-            },
-            {
-              "id": "f-rss",
-              "name": "RSSFeed",
-              "value": "={{ $json.feedUrl || '' }}",
-              "type": "string"
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "pod-low",
+                    "leftValue": "={{ $json.PriorityTier }}",
+                    "rightValue": "low",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Low Fit"
             }
           ]
         },
         "options": {}
       },
-      "id": "a3000001-0001-4000-8000-000000000007",
-      "name": "Format CRM Row",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "b2000001-0001-4000-8000-000000000023",
+      "name": "Route by Outreach Priority",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
       "position": [
-        680,
-        360
+        1240,
+        220
       ]
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "b2000001-0001-4000-8000-000000000030",
+      "name": "Limit High-Priority Batch",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1580,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'You are a B2B podcast sponsorship & PR outreach strategist. Analyze this active podcast and craft a concise, non-spammy personalized outreach email referencing their show.\\n\\nOur Outreach Goal: ' + $('Workflow Configuration').first().json.outreachGoal + '\\n\\nPodcast: ' + $json.Title + '\\nHost/Author: ' + $json.HostOrAuthor + '\\nGenre: ' + $json.PrimaryGenre + '\\nEpisodes: ' + $json.Episodes + ' (Cadence: ' + ($json.PublishCadence || 'active') + ')\\nLatest Episode: ' + ($json.LatestEpisode || 'N/A') + '\\nSponsor Signal: ' + $json.HasSponsorSignal + ' | Accepts Guests: ' + $json.AcceptsGuests + '\\nAbout Show: ' + ($json.DescriptionSnippet || 'No description') }}",
+        "hasOutputParser": true
+      },
+      "id": "b2000001-0001-4000-8000-000000000031",
+      "name": "AI Sponsor & Guest Pitch Writer",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        1840,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "b2000001-0001-4000-8000-000000000032",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        140
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"pitchAngle\": \"SPONSORSHIP\",\n  \"fitSummary\": \"Active weekly B2B SaaS podcast with established episode library and clear sponsorship activity.\",\n  \"suggestedOffer\": \"3-episode mid-roll test sponsorship or founder tactical interview\",\n  \"talkingPoints\": [\n    \"Reference latest episode theme\",\n    \"Ask for current Q1 rate card\"\n  ],\n  \"emailSubject\": \"Quick sponsorship inquiry \\u2014 B2B SaaS Podcast\",\n  \"emailBody\": \"Hi there,\\n\\nReally enjoyed your recent episode and the practical angle you bring to SaaS founders. Do you have open sponsor slots or media kit rates for next month?\\n\\nBest,\\nPartnerships Team\"\n}"
+      },
+      "id": "b2000001-0001-4000-8000-000000000033",
+      "name": "Structured Pitch Brief Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2000,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const show = $('Limit High-Priority Batch').item.json;\nconst ai = ($json && $json.output && typeof $json.output === 'object') ? $json.output : ($json || {});\nconst angle = String(ai.pitchAngle || 'SPONSORSHIP').toUpperCase();\nconst points = Array.isArray(ai.talkingPoints) ? ai.talkingPoints.join('; ') : '';\n\nconst urgentSlackText = [\n  `:studio_microphone: *Hot Podcast Lead [${angle}] — Score ${show.Score}/100*`,\n  `*<${show.AppleURL || show.WebsiteURL}|${show.Title}>* by ${show.HostOrAuthor || 'Host'} (${show.PrimaryGenre || 'General'})`,\n  `*Episodes:* ${show.Episodes} · *Sponsor:* ${show.HasSponsorSignal} · *Guests:* ${show.AcceptsGuests}`,\n  `*AI Fit:* ${ai.fitSummary || 'Strong audience match'}`,\n  ai.suggestedOffer ? `*Offer Idea:* ${ai.suggestedOffer}` : '',\n  show.HostEmail ? `*Host Email:* ${show.HostEmail} _(Gmail draft queued)_` : '*Host Email:* None listed (use socials/media kit)',\n].filter(Boolean).join('\\n');\n\nreturn {\n  json: {\n    ...show,\n    AIPitchAngle: angle,\n    AIFitSummary: String(ai.fitSummary || ''),\n    SuggestedOffer: String(ai.suggestedOffer || ''),\n    TalkingPoints: points,\n    DraftEmailSubject: String(ai.emailSubject || `Sponsorship / guest inquiry — ${show.Title.slice(0, 60)}`),\n    DraftEmailBody: String(ai.emailBody || ''),\n    UrgentSlackText: urgentSlackText,\n  },\n};"
+      },
+      "id": "b2000001-0001-4000-8000-000000000034",
+      "name": "Merge AI Pitch With Podcast",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2160,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "pod-has-email",
+              "leftValue": "={{ $json.HostEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2000001-0001-4000-8000-000000000035",
+      "name": "Has Host Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $json.DraftEmailSubject }}",
+        "emailType": "text",
+        "message": "={{ $json.DraftEmailBody + '\\n\\nShow Link: ' + ($json.AppleURL || $json.WebsiteURL) }}",
+        "options": {
+          "toEmail": "={{ $json.HostEmail }}"
+        }
+      },
+      "id": "b2000001-0001-4000-8000-000000000036",
+      "name": "Create Outreach Draft (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2700,
+        -140
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.slackChannelId }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.UrgentSlackText }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "id": "b2000001-0001-4000-8000-000000000037",
+      "name": "Send Hot Podcast Alert (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        60
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Account"
+        }
+      }
     },
     {
       "parameters": {
         "operation": "appendOrUpdate",
         "documentId": {
           "__rl": true,
-          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "value": "={{ $('Workflow Configuration').first().json.googleSheetId }}",
           "mode": "id"
         },
         "sheetName": {
@@ -273,13 +598,51 @@
         },
         "options": {}
       },
-      "id": "a3000001-0001-4000-8000-000000000008",
-      "name": "Upsert to Google Sheets",
+      "id": "b2000001-0001-4000-8000-000000000038",
+      "name": "Upsert High-Priority CRM (Sheets)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        960,
-        240
+        2700,
+        60
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "PodcastLeads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "dedupKey"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b2000001-0001-4000-8000-000000000040",
+      "name": "Upsert Standard Podcasts (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1620,
+        410
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -291,15 +654,15 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const rows = $input.all().map((item) => item.json);\nif (!rows.length) return [];\n\nconst sponsorCount = rows.filter((r) => r.SponsorSignal === 'Yes').length;\nconst guestCount = rows.filter((r) => r.AcceptsGuests === 'Yes').length;\nconst top = rows.slice(0, 10);\nconst lines = top.map((r, i) => {\n  const tags = [];\n  if (r.SponsorSignal === 'Yes') tags.push('Sponsor cue');\n  if (r.AcceptsGuests === 'Yes') tags.push('Guests');\n  const tagStr = tags.length ? ` [${tags.join(', ')}]` : '';\n  const link = r.Website || r.RSSFeed;\n  const namePart = link ? `<${link}|${String(r.Podcast || '').slice(0, 55)}>` : String(r.Podcast || '').slice(0, 55);\n  return `${i + 1}. *${namePart}* — ${r.HostEmail} (${r.Episodes || '?'} eps · ${r.Cadence || 'active'})${tagStr}`;\n});\n\nconst extra = rows.length > top.length ? `\\n_...and ${rows.length - top.length} more added to Google Sheets._` : '';\nconst slackText = `*Weekly Podcast Outreach Batch: ${rows.length} new shows* (${sponsorCount} sponsor cues · ${guestCount} guest-friendly)\\n\\n${lines.join('\\n')}${extra}`;\n\nreturn [{ json: { count: rows.length, sponsorCount, guestCount, slackText } }];"
+        "jsCode": "const rows = $input.all().map((item) => item.json);\nif (!rows.length) return [];\n\nconst top = rows.slice(0, 10);\nconst lines = top.map((r, i) => {\n  const email = r.HostEmail ? ` · ${r.HostEmail}` : '';\n  const badges = [r.HasSponsorSignal === 'Yes' ? 'Sponsor' : '', r.AcceptsGuests === 'Yes' ? 'Guests' : ''].filter(Boolean).join('/');\n  const badgeStr = badges ? ` [${badges}]` : '';\n  const title = String(r.Title || 'Untitled').slice(0, 70);\n  return `${i + 1}. *[${r.Score}pts]* <${r.AppleURL || r.WebsiteURL}|${title}>${badgeStr}\\n    ${r.HostOrAuthor || 'Host'} · ${r.Episodes} eps${email}`;\n});\n\nconst extra = rows.length > top.length ? `\\n_...and ${rows.length - top.length} more saved to PodcastLeads._` : '';\nconst slackText = `*Weekly Standard Podcast Leads Digest: ${rows.length} active shows*\\n\\n${lines.join('\\n')}${extra}`;\n\nreturn [{ json: { count: rows.length, slackText } }];"
       },
-      "id": "a3000001-0001-4000-8000-000000000009",
-      "name": "Build Slack Summary",
+      "id": "b2000001-0001-4000-8000-000000000041",
+      "name": "Build Weekly Top-10 Slack Digest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        960,
-        460
+        1620,
+        590
       ]
     },
     {
@@ -307,7 +670,7 @@
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "value": "={{ $('Workflow Configuration').first().json.slackChannelId }}",
           "mode": "id"
         },
         "text": "={{ $json.slackText }}",
@@ -315,18 +678,56 @@
           "includeLinkToWorkflow": false
         }
       },
-      "id": "a3000001-0001-4000-8000-000000000010",
-      "name": "Send Slack Summary",
+      "id": "b2000001-0001-4000-8000-000000000042",
+      "name": "Post Weekly Digest (Slack)",
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.2,
       "position": [
-        1220,
-        460
+        1920,
+        590
       ],
       "credentials": {
         "slackApi": {
           "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
           "name": "Slack Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Workflow Configuration').first().json.googleSheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "LowFitPodcasts",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "dedupKey"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "b2000001-0001-4000-8000-000000000043",
+      "name": "Archive Low-Fit Shows (Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2240,
+        470
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
         }
       }
     }
@@ -337,7 +738,7 @@
       "main": [
         [
           {
-            "node": "Find Active Podcast Leads (Apify)",
+            "node": "Workflow Configuration",
             "type": "main",
             "index": 0
           }
@@ -345,6 +746,17 @@
       ]
     },
     "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
       "main": [
         [
           {
@@ -359,45 +771,160 @@
       "main": [
         [
           {
-            "node": "Has New Shows?",
+            "node": "Has New Podcasts?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Ops Error Alert (Slack)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Has New Shows?": {
+    "Has New Podcasts?": {
       "main": [
         [
           {
-            "node": "Format CRM Row",
+            "node": "Score & Normalize Podcasts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No New Podcasts (Exit)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Format CRM Row": {
+    "Score & Normalize Podcasts": {
       "main": [
         [
           {
-            "node": "Upsert to Google Sheets",
+            "node": "Route by Outreach Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Outreach Priority": {
+      "main": [
+        [
+          {
+            "node": "Limit High-Priority Batch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert Standard Podcasts (Sheets)",
             "type": "main",
             "index": 0
           },
           {
-            "node": "Build Slack Summary",
+            "node": "Build Weekly Top-10 Slack Digest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Archive Low-Fit Shows (Sheets)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Build Slack Summary": {
+    "Limit High-Priority Batch": {
       "main": [
         [
           {
-            "node": "Send Slack Summary",
+            "node": "AI Sponsor & Guest Pitch Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Sponsor & Guest Pitch Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Pitch Brief Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Sponsor & Guest Pitch Writer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Sponsor & Guest Pitch Writer": {
+      "main": [
+        [
+          {
+            "node": "Merge AI Pitch With Podcast",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge AI Pitch With Podcast": {
+      "main": [
+        [
+          {
+            "node": "Has Host Email?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Hot Podcast Alert (Slack)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upsert High-Priority CRM (Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Host Email?": {
+      "main": [
+        [
+          {
+            "node": "Create Outreach Draft (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Weekly Top-10 Slack Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Weekly Digest (Slack)",
             "type": "main",
             "index": 0
           }
@@ -409,7 +936,7 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "a3000001-0001-4000-8000-000000000099",
+  "versionId": "b2000001-0001-4000-8000-000000000099",
   "meta": {
     "templateCredsSetupCompleted": false
   },
